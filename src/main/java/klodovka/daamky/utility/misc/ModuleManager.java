@@ -387,6 +387,10 @@ public final class ModuleManager implements MinecraftAccess {
    @EventTarget
    public void method2486(KeyEvent var1) {
       if (var1.getIntValue() == 1) {
+         if (mc.gui.screen() instanceof klodovka.daamky.client.screens.sysgui.SystemGuiScreen var9 && var9.isCapturingInput()) {
+            return;
+         }
+
          if (!BindCapture.isActive() || mc.gui.screen() == null || mc.gui.screen() != Daamky.getInstance().getNLMenuScreen()) {
             if (KeyName.method6703(MenuModule.INSTANCE.getKeyCode(), MenuModule.INSTANCE.getKeyModifiers(), var1.getKeyCode(), var1.getModifiers())) {
                MenuModule.INSTANCE.toggle();

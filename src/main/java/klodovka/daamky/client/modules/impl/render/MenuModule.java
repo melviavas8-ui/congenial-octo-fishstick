@@ -27,7 +27,6 @@ import klodovka.daamky.utility.render.display.base.MenuDrawContext;
 )
 public final class MenuModule extends Module {
    public static final MenuModule INSTANCE = new MenuModule();
-   private final ModeSetting style = new ModeSetting("Menu style", "System or the classic Daamky menu", "System", "Classic");
    private final ModeSetting animation = new ModeSetting(
       "module.menu.animation", "module.menu.animation.desc", "module.menu.animation.normal", "module.menu.animation.blur"
    );
@@ -51,7 +50,7 @@ public final class MenuModule extends Module {
    public void onEnable() {
       if (mc.mouseHandler == null) {
          this.setEnabled(false);
-      } else if (this.style.isSelected(0) && !(mc.gui.screen() instanceof BotControlScreen)) {
+      } else if (!(mc.gui.screen() instanceof BotControlScreen)) {
          this.screen = null;
          if (!(mc.gui.screen() instanceof SystemGuiScreen)) {
             mc.gui.setScreen(new SystemGuiScreen());
@@ -84,6 +83,9 @@ public final class MenuModule extends Module {
    public void onDisable() {
       if (mc.gui.screen() == Daamky.getInstance().getNLMenuScreen()) {
          this.setEnabled(true);
+      } else if (mc.gui.screen() instanceof SystemGuiScreen var1 && !var1.isFinish()) {
+         var1.requestClose();
+         this.setEnabled(true);
       } else {
          super.onDisable();
       }
@@ -98,11 +100,18 @@ public final class MenuModule extends Module {
 
    @EventTarget(3)
    public void method5343(ScreenRenderEvent var1) {
-      if (mc.gui.screen() instanceof SystemGuiScreen) {
+      MenuDrawContext var2 = var1.getMenuDrawContext();
+      if (mc.gui.screen() instanceof SystemGuiScreen var20) {
+         var20.renderTop(var2);
+         ScissorFlusher.flush();
+         if (var20.isFinish()) {
+            mc.gui.setScreen(null);
+            this.toggle();
+         }
+
          return;
       }
 
-      MenuDrawContext var2 = var1.getMenuDrawContext();
       if (this.screen != null) {
          this.screen.extractRenderState(var2, 0, 0, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
          ScissorFlusher.flush();
@@ -120,16 +129,6 @@ public final class MenuModule extends Module {
          }
 
          this.toggle();
-      }
-   }
-
-   public void openClassic() {
-      this.style.set("Classic");
-      if (mc.gui.screen() instanceof SystemGuiScreen) {
-         NLMenuScreen var1 = Daamky.getInstance().getNLMenuScreen();
-         var1.initialize();
-         var1.getGuiModulePanel().setBotOnly(false);
-         mc.gui.setScreen(var1);
       }
    }
 
