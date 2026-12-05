@@ -112,6 +112,12 @@ public final class MenuModule extends Module {
          return;
       }
 
+      if (this.screen == null && mc.gui.screen() != Daamky.getInstance().getNLMenuScreen()) {
+         // the System GUI was replaced by another screen (chat, inventory, ...): shut the module down instead of drawing the old menu
+         this.toggle();
+         return;
+      }
+
       if (this.screen != null) {
          this.screen.extractRenderState(var2, 0, 0, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
          ScissorFlusher.flush();

@@ -64,7 +64,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    private static final float H = 316.0F;
    private static final float SB = 0.0F;
    private static final float PAD = 6.0F;
-   private static final float TOP = 54.0F;
+   private static final float TOP = 46.0F;
    private static final float GAP = 6.0F;
    private static final float HEAD = 22.0F;
    private static final float NAME_H = 10.0F;
@@ -149,6 +149,8 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    private float dragW;
    private long lastSliderSound;
    private boolean mouseDown;
+   private char pendingChar;
+   private long pendingAt;
 
    private boolean closing;
    private boolean finished;
@@ -535,6 +537,13 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
          this.scroll = this.scrollTarget;
       }
 
+      if (this.pendingChar != 0 && this.now - this.pendingAt > 70L) {
+         // a key was pressed but no character event followed: type it ourselves
+         char pc = this.pendingChar;
+         this.pendingChar = 0;
+         this.typeChar(pc);
+      }
+
       this.hits.clear();
       this.hitsOn = !this.closing;
       c.pushMatrix();
@@ -544,8 +553,6 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
 
          // window: graphite body, darker header strip
          this.rr(c, 0.0F, 0.0F, W, H, 12.0F, C_WIN);
-         this.rr(c, 0.0F, 0.0F, W, TOP + 12.0F, 12.0F, C_SIDE);
-         this.rr(c, 0.0F, TOP, W, 12.0F, 0.0F, C_WIN);
          this.rr(c, 0.0F, TOP, W, 0.5F, 0.0F, C_BORDER);
          this.bd(c, 0.0F, 0.0F, W, H, 12.0F, C_BORDER);
 
@@ -586,22 +593,22 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    }
 
    private void drawHeader(MenuDrawContext c) {
-      float cy1 = 15.0F;
-      float cy2 = TOP - 13.0F;
+      float cy1 = 14.0F;
+      float cy2 = TOP - 12.0F;
 
       // row 1: logo, search, close
       this.localAlpha = this.stage(0L, 300L);
       this.rr(c, 14.0F, cy1 - 5.5F, 11.0F, 11.0F, 3.5F, C_ACCENT);
-      this.rr(c, 17.5F, cy1 - 2.0F, 4.0F, 4.0F, 1.5F, C_SIDE);
+      this.rr(c, 17.5F, cy1 - 2.0F, 4.0F, 4.0F, 1.5F, C_WIN);
       this.txt(c, fTitle(), "Daamky", 31.0F, cy1 - fTitle().height() / 2.0F, C_TEXT);
 
       this.localAlpha = this.stage(120L, 300L);
       float focus = this.anim("search", this.searchFocus, 16.0F);
       float cs = 14.0F;
       float closeX = W - PAD - cs;
-      float fw = 120.0F + 30.0F * focus;
       float fh = 16.0F;
-      float fx = closeX - 6.0F - fw;
+      float fx = 106.0F;
+      float fw = closeX - 8.0F - fx;
       float fy = cy1 - fh / 2.0F;
       this.rr(c, fx, fy, fw, fh, 8.0F, C_FIELD);
       this.bd(c, fx, fy, fw, fh, 8.0F, C_BORDER.method7295(C_MUTED, focus));
@@ -1025,7 +1032,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       }
 
       String k = s.getKey() == null ? "" : s.getKey().toLowerCase(Locale.ROOT);
-      return k.contains("blur") || k.contains("glass") || k.contains("glow") || k.contains("cosmetic") || k.contains("frost") || k.contains("glare");
+      return k.contains("editor") || k.contains("blur") || k.contains("glass") || k.contains("glow") || k.contains("cosmetic") || k.contains("frost") || k.contains("glare");
    }
 
    private static void addAllowed(List<Setting> out, List<Setting> src) {
@@ -1920,6 +1927,12 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
          return true;
       }
 
+      boolean printable = key == 32 || key >= 48 && key <= 57 || key >= 65 && key <= 90;
+      if (printable && this.editText == null) {
+         this.pendingChar = key >= 65 && key <= 90 ? (char)(key + 32) : (char)key;
+         this.pendingAt = System.currentTimeMillis();
+      }
+
       if (this.searchFocus) {
          if (key == 259) {
             if (!this.search.isEmpty()) {
@@ -1931,6 +1944,12 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
             this.searchFocus = false;
          }
 
+         return true;
+      }
+
+      if (printable && this.bindModule == null && this.bindSetting == null) {
+         // typing anywhere starts a search
+         this.searchFocus = true;
          return true;
       }
 
@@ -1946,13 +1965,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       return super.keyPressed(input);
    }
 
-   @Override
-   public boolean charTyped(CharacterEvent input) {
-      char ch = (char)input.codepoint();
-      if (Character.isISOControl(ch)) {
-         return true;
-      }
-
+   private void typeChar(char ch) {
       if (this.editText != null) {
          String v = this.editText.getValue() == null ? "" : this.editText.getValue();
          String candidate = v + ch;
@@ -1960,19 +1973,30 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
             this.editText.setValue(candidate);
          }
 
+         return;
+      }
+
+      if (this.bindModule != null || this.bindSetting != null) {
+         return;
+      }
+
+      this.searchFocus = true;
+      if (this.search.length() < 32) {
+         this.search += ch;
+         this.scrollTarget = 0.0F;
+         this.invalidate();
+      }
+   }
+
+   @Override
+   public boolean charTyped(CharacterEvent input) {
+      char ch = (char)input.codepoint();
+      if (Character.isISOControl(ch)) {
          return true;
       }
 
-      if (this.searchFocus) {
-         if (this.search.length() < 32) {
-            this.search += ch;
-            this.scrollTarget = 0.0F;
-            this.invalidate();
-         }
-
-         return true;
-      }
-
-      return super.charTyped(input);
+      this.pendingChar = 0;
+      this.typeChar(ch);
+      return true;
    }
 }

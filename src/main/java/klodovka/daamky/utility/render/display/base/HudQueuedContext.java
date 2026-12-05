@@ -21,6 +21,9 @@ import klodovka.daamky.utility.render.RenderShaders;
 import klodovka.daamky.utility.render.ScissorFlusher;
 
 public final class HudQueuedContext extends MenuDrawContext {
+   private static final DaamkyColor HUD_PANEL = new DaamkyColor(14, 14, 15, 255);
+   private static final DaamkyColor HUD_PANEL_BORDER = new DaamkyColor(34, 34, 38, 255);
+
    private boolean replaying;
    private static float alpha = 1.0F;
    private static final Matrix4f QUEUE_MATRIX = new Matrix4f();
@@ -641,11 +644,9 @@ public final class HudQueuedContext extends MenuDrawContext {
       if (this.replaying) {
          super.drawBlurHudBooleanCheck(var1, var2, var3, var4, var5, var6, var7, var8, var9);
       } else {
-         float var10 = InterfaceModule.INSTANCE.method6779(var5);
-         Jebriksheet.method2363(this.queueMatrix(), var1, var2, var3, var4, var10 > 0.0F ? var10 : var5, var6, tint(var7), var8 && var10 > 0.0F, var9);
-         if (InterfaceModule.INSTANCE.method6780()) {
-            this.drawRoundedBorder(var1, var2, var3, var4, InterfaceModule.INSTANCE.method6781(), var6, InterfaceModule.INSTANCE.method6782());
-         }
+         // New Daamky HUD look: a solid graphite panel with a thin border. No blur, glass or glow.
+         this.drawRoundedRect(var1, var2, var3, var4, var6, HUD_PANEL);
+         this.drawRoundedBorder(var1, var2, var3, var4, 0.5F, var6, HUD_PANEL_BORDER);
       }
    }
 
