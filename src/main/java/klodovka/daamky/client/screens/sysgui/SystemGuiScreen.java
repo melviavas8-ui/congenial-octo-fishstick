@@ -23,7 +23,10 @@ import klodovka.daamky.ModuleCategory;
 import klodovka.daamky.base.Module;
 import klodovka.daamky.base.font.Font;
 import klodovka.daamky.base.font.Fonts;
+import klodovka.daamky.client.modules.impl.render.InterfaceModule;
+import klodovka.daamky.client.modules.impl.render.MenuModule;
 import klodovka.daamky.client.screens.nlgui.MenuGlyph;
+import klodovka.daamky.client.screens.nlgui.style.DaamkyStyle;
 import klodovka.daamky.client.settings.BindSetting;
 import klodovka.daamky.client.settings.BooleanSetting;
 import klodovka.daamky.client.settings.ButtonSetting;
@@ -53,17 +56,15 @@ import klodovka.daamky.utility.render.display.base.ProxyDotRadiusData;
  */
 public class SystemGuiScreen extends Screen implements MinecraftAccess {
    // ---- layout (logical units, same unit system as NLMenuScreen) ----
-   private static final float W = 520.0F;
-   private static final float H = 300.0F;
-   private static final float SB = 96.0F;
+   private static final float W = 560.0F;
+   private static final float H = 316.0F;
+   private static final float SB = 0.0F;
    private static final float PAD = 6.0F;
-   private static final float TOP = 24.0F;
+   private static final float TOP = 36.0F;
    private static final float GAP = 6.0F;
    private static final float HEAD = 22.0F;
    private static final float NAME_H = 10.0F;
    private static final float DESC_LH = 6.6F;
-   private static final float NAV_Y0 = 45.0F;
-   private static final float NAV_STEP = 15.5F;
 
    // ---- palette: black / graphite, calm light accent ----
    private static final DaamkyColor C_WIN = new DaamkyColor(9, 9, 10, 255);
@@ -94,8 +95,9 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       final boolean content;
       final Runnable left;
       final Runnable right;
+      final Runnable middle;
 
-      Hit(float x, float y, float w, float h, boolean content, Runnable left, Runnable right) {
+      Hit(float x, float y, float w, float h, boolean content, Runnable left, Runnable right, Runnable middle) {
          this.x = x;
          this.y = y;
          this.w = w;
@@ -103,6 +105,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
          this.content = content;
          this.left = left;
          this.right = right;
+         this.middle = middle;
       }
 
       boolean contains(float px, float py) {
@@ -116,14 +119,14 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
 
    // ---- animation state ----
    private final Map<Object, float[]> states = new HashMap<>();
-   private final Map<Module, float[]> pos = new HashMap<>();
-   private final Map<Module, long[]> appear = new HashMap<>();
+   private final Map<Object, float[]> pos = new HashMap<>();
+   private final Map<Object, long[]> appear = new HashMap<>();
    private final Map<Module, Boolean> lastState = new HashMap<>();
    private final Map<Module, Long> toggledAt = new HashMap<>();
-   private final Map<Module, Boolean> collapsed = new HashMap<>();
+   private final Map<Object, Boolean> collapsed = new HashMap<>();
    private final Set<Setting> opened = new HashSet<>();
    private final Map<String, List<String>> wrapCache = new HashMap<>();
-   private final Map<Module, Float> heightCache = new HashMap<>();
+   private final Map<Object, Float> heightCache = new HashMap<>();
    private final Map<Module, List<Setting>> settingsCache = new HashMap<>();
    private final List<Hit> hits = new ArrayList<>();
 
@@ -148,10 +151,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    private boolean reported;
    private float openV;
    private int epoch;
-   private String titleCur = "All";
-   private String titlePrev = "";
-   private long titleAt;
-   private float selY = Float.NaN;
+   private boolean interfacePage;
 
    // time
    private long openedAt = System.currentTimeMillis();
@@ -304,8 +304,12 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    }
 
    private void hit(MenuDrawContext c, boolean content, float x, float y, float w, float h, Runnable left, Runnable right) {
+      this.hit3(c, content, x, y, w, h, left, right, null);
+   }
+
+   private void hit3(MenuDrawContext c, boolean content, float x, float y, float w, float h, Runnable left, Runnable right, Runnable middle) {
       if (c != null && this.hitsOn) {
-         this.hits.add(new Hit(x, y, w, h, content, left, right));
+         this.hits.add(new Hit(x, y, w, h, content, left, right, middle));
       }
    }
 
@@ -534,15 +538,14 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
          c.pose().translate(this.ox, this.oy);
          c.pose().scale(this.scale, this.scale);
 
-         // window
-         this.rr(c, 0.0F, 0.0F, W, H, 10.0F, C_WIN);
-         this.rr(c, 0.0F, 0.0F, SB, H, 10.0F, C_SIDE);
-         this.rr(c, SB - 12.0F, 0.0F, 12.0F, H, 0.0F, C_SIDE);
-         this.rr(c, SB, 0.0F, 0.5F, H, 0.0F, C_BORDER);
-         this.bd(c, 0.0F, 0.0F, W, H, 10.0F, C_BORDER);
+         // window: graphite body, darker header strip
+         this.rr(c, 0.0F, 0.0F, W, H, 12.0F, C_WIN);
+         this.rr(c, 0.0F, 0.0F, W, TOP + 12.0F, 12.0F, C_SIDE);
+         this.rr(c, 0.0F, TOP, W, 12.0F, 0.0F, C_WIN);
+         this.rr(c, 0.0F, TOP, W, 0.5F, 0.0F, C_BORDER);
+         this.bd(c, 0.0F, 0.0F, W, H, 12.0F, C_BORDER);
 
-         this.drawSidebar(c);
-         this.drawTopBar(c);
+         this.drawHeader(c);
          this.drawContent(c);
          c.draw();
       } finally {
@@ -551,157 +554,134 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    }
 
    // ---------------------------------------------------------------------
-   //  sidebar
+   //  header: logo, sliding tab pill, search, close
    // ---------------------------------------------------------------------
 
-   private void drawSidebar(MenuDrawContext c) {
-      float st = this.stage(0L, 320L);
-      this.localAlpha = st;
-      this.rr(c, 12.0F, 11.0F, 8.0F, 8.0F, 2.5F, C_ACCENT);
-      this.rr(c, 14.5F, 13.5F, 3.0F, 3.0F, 1.0F, C_SIDE);
-      this.txt(c, fTitle(), "Daamky", 25.0F, 15.0F - fTitle().height() / 2.0F, C_TEXT);
+   private void selectTab(int i) {
+      ModuleCategory cat = i >= 1 && i <= CATEGORIES.length ? CATEGORIES[i - 1] : null;
+      boolean page = i == CATEGORIES.length + 1;
+      if (this.category == cat && this.interfacePage == page) {
+         return;
+      }
 
+      this.category = cat;
+      this.interfacePage = page;
+      this.sfx(10);
+      this.scrollTarget = 0.0F;
+      this.epoch++;
+      this.pos.clear();
+      this.invalidate();
+   }
+
+   private void drawHeader(MenuDrawContext c) {
+      float cy = TOP / 2.0F;
+
+      // logo
+      this.localAlpha = this.stage(0L, 300L);
+      this.rr(c, 14.0F, cy - 5.5F, 11.0F, 11.0F, 3.5F, C_ACCENT);
+      this.rr(c, 17.5F, cy - 2.0F, 4.0F, 4.0F, 1.5F, C_SIDE);
+      this.txt(c, fTitle(), "Daamky", 31.0F, cy - fTitle().height() / 2.0F, C_TEXT);
+
+      // tabs
+      int n = CATEGORIES.length + 2;
+      String[] labels = new String[n];
+      labels[0] = "All";
+      for (int i = 0; i < CATEGORIES.length; i++) {
+         labels[i + 1] = CATEGORIES[i].getName();
+      }
+
+      labels[n - 1] = "Interface";
+
+      Font tf = fName();
+      float textSum = 0.0F;
+      for (String l : labels) {
+         textSum += tf.width(l);
+      }
+
+      float startX = 108.0F;
+      float avail = W - startX - (PAD + 14.0F + 6.0F + 128.0F + 10.0F);
+      float gap = 2.0F;
+      float pad = Mth.clamp((avail - textSum - gap * (n - 1)) / (n * 2.0F), 3.0F, 9.0F);
+
+      int sel = this.interfacePage ? n - 1 : (this.category == null ? 0 : 1);
+      if (this.category != null) {
+         for (int i = 0; i < CATEGORIES.length; i++) {
+            if (CATEGORIES[i] == this.category) {
+               sel = i + 1;
+            }
+         }
+      }
+
+      float[] tx = new float[n];
+      float[] tw = new float[n];
+      float cx = startX;
+      for (int i = 0; i < n; i++) {
+         tw[i] = tf.width(labels[i]) + pad * 2.0F;
+         tx[i] = cx;
+         cx += tw[i] + gap;
+      }
+
+      float ph = 18.0F;
+      float py = cy - ph / 2.0F;
+      float pillX = this.smooth("tabx", tx[sel], 20.0F);
+      float pillW = this.smooth("tabw", tw[sel], 20.0F);
       this.localAlpha = this.stage(60L, 300L);
-      this.txt(c, fDesc(), "Client categories", 12.0F, 34.0F, C_DIM);
+      this.rr(c, pillX, py, pillW, ph, 7.0F, C_HOVER);
+      this.bd(c, pillX, py, pillW, ph, 7.0F, C_BORDER);
 
-      // sliding selection pill
-      int selIndex = 0;
-      for (int i = 0; i < CATEGORIES.length; i++) {
-         if (CATEGORIES[i] == this.category) {
-            selIndex = i + 1;
+      for (int i = 0; i < n; i++) {
+         float st = this.stage(80L + i * 35L, 300L);
+         this.localAlpha = st;
+         boolean selected = i == sel;
+         boolean hov = this.over(tx[i], py, tw[i], ph);
+         float hv = this.anim(new K("tab", labels[i] + "h"), hov && !selected, 18.0F);
+         float sv = this.anim(new K("tab", labels[i] + "s"), selected, 16.0F);
+         if (hv > 0.01F) {
+            this.rr(c, tx[i], py, tw[i], ph, 7.0F, C_HOVER.method7294(hv * 0.6F));
          }
+
+         DaamkyColor col = C_MUTED.method7295(C_TEXT, Math.max(sv, hv * 0.8F));
+         this.txt(c, tf, labels[i], tx[i] + pad, cy - tf.height() / 2.0F + (1.0F - st) * 4.0F, col);
+         final int idx = i;
+         this.hit(c, false, tx[i], py, tw[i], ph, () -> this.selectTab(idx), null);
       }
 
-      float targetY = NAV_Y0 + selIndex * NAV_STEP;
-      if (Float.isNaN(this.selY)) {
-         this.selY = targetY;
-      }
-
-      this.selY += (targetY - this.selY) * (1.0F - (float)Math.exp(-this.dt * 18.0F));
-      this.localAlpha = this.stage(100L, 300L);
-      this.rr(c, 5.0F, this.selY, SB - 10.0F, 14.0F, 4.0F, C_HOVER);
-
-      this.navItem(c, null, "All", 0);
-      for (int i = 0; i < CATEGORIES.length; i++) {
-         this.navItem(c, CATEGORIES[i], CATEGORIES[i].getName(), i + 1);
-      }
-
-      float y = NAV_Y0 + (CATEGORIES.length + 1) * NAV_STEP + 8.0F;
-      this.localAlpha = this.stage(280L, 300L);
-      this.txt(c, fDesc(), "Settings", 12.0F, y, C_DIM);
-      y += 11.0F;
-      this.navAction(c, "Close", y, this::requestClose);
-      this.localAlpha = 1.0F;
-   }
-
-   private void navItem(MenuDrawContext c, ModuleCategory cat, String label, int index) {
-      float st = this.stage(110L + index * 40L, 300L);
-      this.localAlpha = st;
-      float dx = -8.0F * (1.0F - st);
-      float y = NAV_Y0 + index * NAV_STEP;
-      float h = 14.0F;
-      boolean selected = this.category == cat;
-      boolean hov = this.over(5.0F, y, SB - 10.0F, h);
-      String id = cat == null ? "all" : cat.name();
-      float sel = this.anim(new K(id, "sel"), selected, 16.0F);
-      float hv = this.anim(new K(id, "hov"), hov && !selected, 18.0F);
-      if (hv > 0.01F) {
-         this.rr(c, 5.0F + dx, y, SB - 10.0F, h, 4.0F, C_HOVER.method7294(hv * 0.6F));
-      }
-
-      DaamkyColor col = C_MUTED.method7295(C_TEXT, Math.max(sel, hv));
-      MenuGlyph.forCategory(cat == null ? ModuleCategory.MISC : cat).draw(c, 11.0F + dx + sel * 1.5F, y + 4.0F, this.k(col));
-      this.txt(c, fName(), label, 22.0F + dx + sel * 1.5F, y + (h - fName().height()) / 2.0F, col);
-      this.hit(c, false, 5.0F, y, SB - 10.0F, h, () -> {
-         if (this.category != cat) {
-            this.category = cat;
-            this.sfx(10);
-            this.scrollTarget = 0.0F;
-            this.epoch++;
-            this.pos.clear();
-            this.titlePrev = this.titleCur;
-            this.titleCur = cat == null ? "All" : cat.getName();
-            this.titleAt = this.now;
-            this.invalidate();
-         }
-      }, null);
-      this.localAlpha = 1.0F;
-   }
-
-   private void navAction(MenuDrawContext c, String label, float y, Runnable action) {
-      float h = 14.0F;
-      boolean hov = this.over(5.0F, y, SB - 10.0F, h);
-      float hv = this.anim(new K(label, "navact"), hov, 18.0F);
-      if (hv > 0.01F) {
-         this.rr(c, 5.0F, y, SB - 10.0F, h, 4.0F, C_HOVER.method7294(hv * 0.8F));
-      }
-
-      DaamkyColor col = C_MUTED.method7295(C_TEXT, hv);
-      MenuGlyph.forCategory(ModuleCategory.MISC).draw(c, 11.0F, y + 4.0F, this.k(col));
-      this.txt(c, fName(), label, 22.0F, y + (h - fName().height()) / 2.0F, col);
-      this.hit(c, false, 5.0F, y, SB - 10.0F, h, () -> {
-         this.sfx(7);
-         action.run();
-      }, null);
-   }
-
-   // ---------------------------------------------------------------------
-   //  top bar
-   // ---------------------------------------------------------------------
-
-   private void drawTopBar(MenuDrawContext c) {
-      float ty = TOP / 2.0F + 1.0F;
-
-      // title cross-fade
-      float p = ease((this.now - this.titleAt) / 240.0F);
-      this.localAlpha = this.stage(40L, 300L);
-      float baseAlpha = this.localAlpha;
-      if (p < 0.999F && !this.titlePrev.isEmpty()) {
-         this.localAlpha = baseAlpha * (1.0F - p);
-         this.txt(c, fTitle(), this.titlePrev, SB + 12.0F, ty - fTitle().height() / 2.0F - 6.0F * p, C_TEXT);
-      }
-
-      this.localAlpha = baseAlpha * (this.titlePrev.isEmpty() ? 1.0F : p);
-      this.txt(c, fTitle(), this.titleCur, SB + 12.0F, ty - fTitle().height() / 2.0F + 6.0F * (1.0F - p), C_TEXT);
-
-      // search field (grows on focus)
+      // search field (grows to the left on focus)
       this.localAlpha = this.stage(120L, 300L);
       float focus = this.anim("search", this.searchFocus, 16.0F);
-      float fw = 150.0F + 26.0F * focus;
-      float fh = 14.0F;
-      float fx = SB + (W - SB - fw) / 2.0F;
-      float fy = ty - fh / 2.0F;
-      this.rr(c, fx, fy, fw, fh, 4.0F, C_FIELD);
-      this.bd(c, fx, fy, fw, fh, 4.0F, C_BORDER.method7295(C_MUTED, focus));
+      float cs = 14.0F;
+      float closeX = W - PAD - cs;
+      float fw = 104.0F + 24.0F * focus;
+      float fh = 16.0F;
+      float fx = closeX - 6.0F - fw;
+      float fy = cy - fh / 2.0F;
+      this.rr(c, fx, fy, fw, fh, 8.0F, C_FIELD);
+      this.bd(c, fx, fy, fw, fh, 8.0F, C_BORDER.method7295(C_MUTED, focus));
       Font f = fName();
-      float tx = fx + 8.0F;
-      float tyy = fy + (fh - f.height()) / 2.0F;
-      float hint = 1.0F - focus;
+      float sx = fx + 9.0F;
+      float sty = fy + (fh - f.height()) / 2.0F;
       if (this.search.isEmpty()) {
-         this.txt(c, f, "Search", tx + focus * 2.0F, tyy, C_DIM.method7294(Math.max(0.35F, hint)));
+         this.txt(c, f, "Search", sx + focus * 2.0F, sty, C_DIM.method7294(Math.max(0.35F, 1.0F - focus)));
       } else {
-         this.txt(c, f, f.clip(this.search, fw - 22.0F), tx, tyy, C_TEXT);
+         this.txt(c, f, f.clip(this.search, fw - 24.0F), sx, sty, C_TEXT);
       }
 
       if (this.searchFocus && (this.now / 500L) % 2L == 0L) {
-         float cw = this.search.isEmpty() ? 0.0F : f.width(f.clip(this.search, fw - 22.0F));
-         this.rr(c, tx + cw + 0.5F, fy + 3.5F, 0.6F, fh - 7.0F, 0.0F, C_TEXT);
+         float cw = this.search.isEmpty() ? 0.0F : f.width(f.clip(this.search, fw - 24.0F));
+         this.rr(c, sx + cw + 0.5F, fy + 4.0F, 0.6F, fh - 8.0F, 0.0F, C_TEXT);
       }
 
       this.hit(c, false, fx, fy, fw, fh, () -> this.searchFocus = true, null);
 
-      // close button
-      float cs = 14.0F;
-      float cx = W - PAD - cs;
-      float cy = ty - cs / 2.0F;
-      boolean hov = this.over(cx, cy, cs, cs);
+      // close
+      boolean hov = this.over(closeX, cy - cs / 2.0F, cs, cs);
       float a = this.anim("close", hov, 18.0F);
       if (a > 0.01F) {
-         this.rr(c, cx, cy, cs, cs, 4.0F, C_HOVER.method7294(a));
+         this.rr(c, closeX, cy - cs / 2.0F, cs, cs, 7.0F, C_HOVER.method7294(a));
       }
 
-      this.txt(c, fName(), "x", cx + (cs - fName().width("x")) / 2.0F, cy + (cs - fName().height()) / 2.0F - 0.5F, C_MUTED.method7295(C_TEXT, a));
-      this.hit(c, false, cx, cy, cs, cs, () -> {
+      this.txt(c, fName(), "x", closeX + (cs - fName().width("x")) / 2.0F, cy - fName().height() / 2.0F - 0.5F, C_MUTED.method7295(C_TEXT, a));
+      this.hit(c, false, closeX, cy - cs / 2.0F, cs, cs, () -> {
          this.sfx(7);
          this.requestClose();
       }, null);
@@ -712,21 +692,29 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    //  content (masonry of module panels)
    // ---------------------------------------------------------------------
 
-   private float panelHeight(Module m, float colW) {
+   private float panelHeight(Object item, float colW) {
       boolean animating = this.now < this.animUntil;
-      Float cached = animating ? null : this.heightCache.get(m);
+      Float cached = animating ? null : this.heightCache.get(item);
       if (cached != null) {
          return cached;
       }
 
       boolean prev = this.hitsOn;
-      float h = this.panel(null, m, 0.0F, 0.0F, colW, false);
+      float h = item instanceof Module m ? this.panel(null, m, 0.0F, 0.0F, colW, false) : this.card(null, (Card)item, 0.0F, 0.0F, colW);
       this.hitsOn = prev;
       if (!animating) {
-         this.heightCache.put(m, h);
+         this.heightCache.put(item, h);
       }
 
       return h;
+   }
+
+   private List<Object> visibleItems() {
+      if (this.interfacePage) {
+         return new ArrayList<Object>(List.of(this.cardStyles, this.cardLook, this.cardColors, this.cardMenu));
+      }
+
+      return new ArrayList<Object>(this.visibleModules());
    }
 
    private void drawContent(MenuDrawContext c) {
@@ -736,7 +724,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       float vh = H - TOP - PAD * 2.0F;
       float colW = (vw - GAP * 2.0F) / 3.0F;
 
-      List<Module> mods = this.visibleModules();
+      List<Object> mods = this.visibleItems();
       int n = mods.size();
       float[] colH = new float[3];
       float[] tx = new float[n];
@@ -750,7 +738,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
             }
          }
 
-         Module m = mods.get(i);
+         Object m = mods.get(i);
          float h = this.panelHeight(m, colW);
          ph[i] = h;
          tx[i] = vx + col * (colW + GAP);
@@ -776,7 +764,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       float glide = 1.0F - (float)Math.exp(-this.dt * 15.0F);
       this.clip(c, vx - 1.0F, vy, vw + 2.0F, vh);
       for (int i = 0; i < n; i++) {
-         Module m = mods.get(i);
+         Object m = mods.get(i);
          float[] p = this.pos.get(m);
          p[0] += (tx[i] - p[0]) * glide;
          p[1] += (ty[i] - p[1]) * glide;
@@ -797,7 +785,11 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
 
          this.localAlpha = a;
          this.hitsOn = !this.closing && a > 0.7F;
-         this.panel(c, m, p[0], y, colW, true);
+         if (m instanceof Module mod) {
+            this.panel(c, mod, p[0], y, colW, true);
+         } else {
+            this.card(c, (Card)m, p[0], y, colW);
+         }
       }
 
       this.localAlpha = 1.0F;
@@ -865,32 +857,36 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       this.rr(c, x, y, w, h, 6.0F, C_PANEL);
       this.bd(c, x, y, w, h, 6.0F, C_BORDER.method7295(C_MUTED, Math.max(hover * 0.25F, on01 * 0.2F)));
 
+      if (on01 > 0.01F) {
+         this.rr(c, x + 10.0F, y, w - 20.0F, 1.2F, 0.6F, C_ACCENT.method7294(on01 * 0.7F));
+      }
+
       DaamkyColor headCol = C_MUTED.method7295(C_TEXT, on01).method7295(C_TEXT, hover * 0.5F);
       MenuGlyph.forCategory(m.getCategory()).draw(c, x + 8.0F, y + (HEAD - 6.0F) / 2.0F, this.k(headCol));
 
-      // switch
-      float sw = 17.0F;
-      float sh = 9.0F;
-      float sx = x + w - 8.0F - sw;
-      float sy = y + (HEAD - sh) / 2.0F;
+      // power dot indicator (filled circle when the module is on)
+      float dot = 9.0F;
+      float sx = x + w - 8.0F - dot;
+      float sy = y + (HEAD - dot) / 2.0F;
       Long ta = this.toggledAt.get(m);
       if (ta != null) {
          float pr = (this.now - ta) / 520.0F;
          if (pr < 1.0F) {
             float e = ease(pr);
             float rad = 5.0F + 15.0F * e;
-            float cx0 = sx + sw / 2.0F;
-            float cy0 = sy + sh / 2.0F;
-            this.bd(c, cx0 - rad, cy0 - rad * 0.55F, rad * 2.0F, rad * 1.1F, rad * 0.55F, C_ACCENT.method7294((1.0F - pr) * 0.55F));
+            float cx0 = sx + dot / 2.0F;
+            float cy0 = sy + dot / 2.0F;
+            this.bd(c, cx0 - rad, cy0 - rad, rad * 2.0F, rad * 2.0F, rad, C_ACCENT.method7294((1.0F - pr) * 0.55F));
          }
       }
 
-      this.rr(c, sx, sy, sw, sh, sh / 2.0F, C_OFF.method7295(C_ACCENT, on01));
-      float kx = sx + 1.5F + (sw - sh) * on01;
-      this.rr(c, kx, sy + 1.5F, sh - 3.0F, sh - 3.0F, (sh - 3.0F) / 2.0F, C_TEXT.method7295(C_KNOB_ON, on01));
+      this.rr(c, sx, sy, dot, dot, dot / 2.0F, C_OFF.method7295(C_ACCENT, on01));
+      this.bd(c, sx, sy, dot, dot, dot / 2.0F, C_BORDER.method7295(C_ACCENT, on01));
+      float inner = 3.0F + 1.0F * on01;
+      this.rr(c, sx + (dot - inner) / 2.0F, sy + (dot - inner) / 2.0F, inner, inner, inner / 2.0F, C_FIELD.method7295(C_KNOB_ON, on01));
 
       // bind chip
-      float rightEdge = sx - 5.0F;
+      float rightEdge = sx - 6.0F;
       boolean binding = this.bindModule == m;
       int code = m.getKeyCode();
       float chipA = this.anim(new K(m, "chip"), code > 0 || binding, 16.0F);
@@ -902,8 +898,8 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
          float pulse = binding ? 0.55F + 0.45F * (float)Math.sin(this.now / 160.0D) : 0.0F;
          float prevLocal = this.localAlpha;
          this.localAlpha = prevLocal * chipA;
-         this.rr(c, cx, y + (HEAD - 11.0F) / 2.0F, cw, 11.0F, 3.0F, C_FIELD);
-         this.bd(c, cx, y + (HEAD - 11.0F) / 2.0F, cw, 11.0F, 3.0F, C_BORDER.method7295(C_MUTED, binding ? pulse : 0.0F));
+         this.rr(c, cx, y + (HEAD - 11.0F) / 2.0F, cw, 11.0F, 5.5F, C_FIELD);
+         this.bd(c, cx, y + (HEAD - 11.0F) / 2.0F, cw, 11.0F, 5.5F, C_BORDER.method7295(C_MUTED, binding ? pulse : 0.0F));
          this.txt(c, cf, label, cx + 4.5F, y + (HEAD - cf.height()) / 2.0F, binding ? C_TEXT : C_MUTED);
          this.localAlpha = prevLocal;
          rightEdge = cx - 5.0F;
@@ -912,8 +908,12 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       Font hf = fHead();
       this.txt(c, hf, hf.clip(m.getName(), rightEdge - (x + 20.0F)), x + 20.0F, y + (HEAD - hf.height()) / 2.0F, headCol);
 
-      // header hit first, the switch is registered last so it is the topmost
-      this.hit(c, true, x, y, w, HEAD, () -> {
+      // gestures: LMB on/off, RMB show/hide settings, MMB key bind
+      this.hit3(c, true, x, y, w, HEAD, () -> {
+         m.toggle();
+         this.sfx(m.isEnabled() ? 3 : 4);
+         this.invalidate();
+      }, () -> {
          if (hasBody) {
             this.sfx(7);
             this.collapsed.put(m, !this.collapsed.getOrDefault(m, false));
@@ -925,11 +925,6 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
          this.bindSetting = null;
          this.editText = null;
       });
-      this.hit(c, true, sx - 3.0F, y, sw + 11.0F, HEAD, () -> {
-         m.toggle();
-         this.sfx(m.isEnabled() ? 3 : 4);
-         this.invalidate();
-      }, null);
 
       // body (smooth collapse: the content is clipped to the animated height)
       if (hasBody && t > 0.002F) {
@@ -952,6 +947,132 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    // ---------------------------------------------------------------------
    //  settings
    // ---------------------------------------------------------------------
+
+   // ---------------------------------------------------------------------
+   //  cards of the Interface page (themes, look, colours, menu)
+   // ---------------------------------------------------------------------
+
+   private static final class Card {
+      final String title;
+
+      Card(String title) {
+         this.title = title;
+      }
+   }
+
+   private final Card cardStyles = new Card("Themes");
+   private final Card cardLook = new Card("Look");
+   private final Card cardColors = new Card("Colors");
+   private final Card cardMenu = new Card("Menu");
+
+   private List<Setting> cardSettings(Card card) {
+      List<Setting> out = new ArrayList<>();
+      if (card == this.cardLook) {
+         out.addAll(InterfaceModule.INSTANCE.method6771());
+      } else if (card == this.cardColors) {
+         DaamkyStyle st = Daamky.getInstance().getStyleManager().getCurrentStyle();
+         if (st != null) {
+            out.add(st.getPrimaryColor());
+            out.add(st.getSecondaryPrimaryColor());
+            out.add(st.getTextEnable());
+            out.add(st.getTextSecondary());
+            out.add(st.getTextTertiary());
+            out.add(st.getLeftBackground());
+            out.add(st.getRightBackground());
+            out.add(st.getHudBackground());
+            out.add(st.getFriendColor());
+         }
+      } else if (card == this.cardMenu) {
+         out.addAll(MenuModule.INSTANCE.method5349());
+         out.addAll(MenuModule.INSTANCE.method5350());
+      }
+
+      return visibleSettings(out);
+   }
+
+   private static String styleName(DaamkyStyle st) {
+      return st.getName() != null && !st.getName().isBlank() ? st.getName() : "Style";
+   }
+
+   private float card(MenuDrawContext c, Card card, float x, float y, float w) {
+      boolean isStyles = card == this.cardStyles;
+      List<DaamkyStyle> styles = isStyles ? Daamky.getInstance().getStyleManager().getStyles() : List.of();
+      List<Setting> settings = isStyles ? List.of() : this.cardSettings(card);
+      boolean isCollapsed = this.collapsed.getOrDefault(card, false);
+      float t = this.anim(new K(card, "body"), !isCollapsed, 16.0F);
+      this.rowOn = 1.0F;
+
+      float bodyH = 0.0F;
+      if (t > 0.002F) {
+         if (isStyles) {
+            bodyH = 5.0F + styles.size() * 17.0F + 1.0F;
+         } else if (!settings.isEmpty()) {
+            float yy = y + HEAD + 5.0F;
+            for (Setting s : settings) {
+               yy += this.setting(null, s, x + 8.0F, yy, w - 16.0F, 0);
+            }
+
+            bodyH = yy - (y + HEAD) - 1.0F;
+         }
+      }
+
+      float h = HEAD + bodyH * t;
+      if (c == null) {
+         return h;
+      }
+
+      boolean headHover = this.over(x, y, w, HEAD) && this.my > TOP;
+      float hover = this.anim(new K(card, "hov"), headHover, 16.0F);
+      this.rr(c, x, y, w, h, 6.0F, C_PANEL);
+      this.bd(c, x, y, w, h, 6.0F, C_BORDER.method7295(C_MUTED, hover * 0.25F));
+      this.rr(c, x + 10.0F, y, w - 20.0F, 1.2F, 0.6F, C_ACCENT.method7294(0.35F));
+      this.txt(c, fHead(), card.title, x + 10.0F, y + (HEAD - fHead().height()) / 2.0F, C_TEXT);
+      this.hit3(c, true, x, y, w, HEAD, () -> {
+         this.sfx(7);
+         this.collapsed.put(card, !this.collapsed.getOrDefault(card, false));
+         this.invalidate();
+      }, () -> {
+         this.sfx(7);
+         this.collapsed.put(card, !this.collapsed.getOrDefault(card, false));
+         this.invalidate();
+      }, null);
+
+      if (t > 0.002F && bodyH > 0.0F) {
+         boolean prevHits = this.hitsOn;
+         this.hitsOn = prevHits && t > 0.98F;
+         this.rr(c, x + 8.0F, y + HEAD, w - 16.0F, 0.5F, 0.0F, C_BORDER.method7294(t));
+         this.clip(c, x, y + HEAD, w, bodyH * t + 1.0F);
+         if (isStyles) {
+            DaamkyStyle current = Daamky.getInstance().getStyleManager().getCurrentStyle();
+            float ry = y + HEAD + 5.0F;
+            for (DaamkyStyle st : styles) {
+               this.rowHover(c, st, x + 8.0F, ry, w - 16.0F, 15.0F);
+               float sel = this.anim(new K(st, "sel"), st == current, 18.0F);
+               this.rr(c, x + 10.0F, ry + 3.5F, 8.0F, 8.0F, 4.0F, st.getPrimaryColor().getDaamkyColor());
+               this.txt(c, fName(), fName().clip(styleName(st), w - 56.0F), x + 24.0F + sel * 1.5F, ry + (15.0F - fName().height()) / 2.0F, C_MUTED.method7295(C_TEXT, sel));
+               float cx = x + w - 18.0F;
+               this.rr(c, cx, ry + 3.0F, 9.0F, 9.0F, 4.5F, C_FIELD.method7295(C_ACCENT, sel));
+               this.bd(c, cx, ry + 3.0F, 9.0F, 9.0F, 4.5F, C_BORDER.method7295(C_ACCENT, sel));
+               final DaamkyStyle target = st;
+               this.hit(c, true, x + 8.0F, ry, w - 16.0F, 15.0F, () -> {
+                  Daamky.getInstance().getStyleManager().setCurrentStyle(target);
+                  this.sfx(7);
+               }, null);
+               ry += 17.0F;
+            }
+         } else {
+            float yy = y + HEAD + 5.0F;
+            for (Setting s : settings) {
+               yy += this.setting(c, s, x + 8.0F, yy, w - 16.0F, 0);
+            }
+         }
+
+         this.unclip(c);
+         this.hitsOn = prevHits;
+      }
+
+      return h;
+   }
 
    private float labelBlock(MenuDrawContext c, Setting s, float x, float y, float maxW, Font nameFont) {
       float yy = y;
@@ -1445,7 +1566,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
             continue;
          }
 
-         Runnable r = button == 1 ? h.right : (button == 0 ? h.left : null);
+         Runnable r = button == 0 ? h.left : (button == 1 ? h.right : (button == 2 ? h.middle : null));
          if (r == null) {
             continue;
          }
