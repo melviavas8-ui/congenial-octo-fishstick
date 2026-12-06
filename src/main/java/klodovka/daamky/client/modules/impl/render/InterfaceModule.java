@@ -35,6 +35,16 @@ import klodovka.daamky.client.hud.ScoreboardHud;
 import klodovka.daamky.client.hud.SidebarHud;
 import klodovka.daamky.client.hud.StaffListHud;
 import klodovka.daamky.client.hud.StatusBarsHud;
+import klodovka.daamky.client.hud.SysCoordsHud;
+import klodovka.daamky.client.hud.SysKeybindsHud;
+import klodovka.daamky.client.hud.SysPotionsHud;
+import klodovka.daamky.client.hud.SysWatermarkHud;
+import klodovka.daamky.client.hud.SysArmorHud;
+import klodovka.daamky.client.hud.SysInventoryHud;
+import klodovka.daamky.client.hud.SysStaffHud;
+import klodovka.daamky.client.hud.SysTargetHud;
+import klodovka.daamky.client.hud.SysTimerHud;
+import klodovka.daamky.client.hud.SysTotemsHud;
 import klodovka.daamky.client.hud.TargetHud;
 import klodovka.daamky.client.hud.TargetPotionsHud;
 import klodovka.daamky.client.hud.TimerHud;
@@ -289,29 +299,16 @@ public final class InterfaceModule extends Module {
    }
 
    private InterfaceModule() {
-      this.method6793(new Hud3("ItemBinds", 349.0F, 0.0F, 960.0F, 495.5F, -11.5F, 146.0F, Interface.Type.TOP_RIGHT));
-      this.method6793(new WatermarkIslandHud("Watermark", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 10.0F, Interface.Type.TOP_LEFT));
-      this.method6793(new PotionsHud("Potions", 0.0F, 0.0F, 960.0F, 495.5F, 119.15234F, 73.0F, Interface.Type.TOP_LEFT));
-      this.method6793(new StaffListHud("Staffs", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 73.0F, Interface.Type.TOP_LEFT));
-      InterfaceHud var1 = new InterfaceHud("Notifications", 181.80615F, 135.5F, 960.0F, 495.5F, 157.03516F, -72.5F, Interface.Type.CENTER);
-      this.method6793(var1);
-      Daamky.getInstance().getHudHolder().setInterfaceHud(var1);
-      this.method6793(new Hud4("Inventory", 269.0F, 229.0F, 960.0F, 495.5F, -11.5F, -74.0F, Interface.Type.BOTTOM_RIGHT));
-      this.method6793(new CooldownsHud("Cooldowns", 349.0F, 0.0F, 960.0F, 495.5F, -11.5F, 73.0F, Interface.Type.TOP_RIGHT));
-      this.method6793(new InfoBoxesHud("Information", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 41.5F, Interface.Type.TOP_LEFT));
-      this.method6793(new TimerHud("TimerBar", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 57.5F, Interface.Type.TOP_LEFT));
-      this.method6793(new InfoBoxesHud2("Coordinates", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 41.5F, Interface.Type.TOP_LEFT));
-      this.method6793(new KeybindsHud("Keybinds", 349.0F, 0.0F, 960.0F, 495.5F, -122.0F, 73.0F, Interface.Type.TOP_RIGHT));
-      this.method6793(new TargetHud("TargetHud", 166.5F, 128.5F, 960.0F, 495.5F, 0.0F, 31.75F, Interface.Type.CENTER));
-      this.method6793(new MusicHud("MusicInfo", 342.0F, 257.0F, 960.0F, 495.5F, -11.5F, -16.5F, Interface.Type.BOTTOM_RIGHT));
-      this.method6793(new StatusBarsHud("HootBar", 116.5F, 265.0F, 960.0F, 495.5F, 0.0F, -16.5F, Interface.Type.BOTTOM_CENTER));
-      this.method6793(new ScoreboardHud("ScoreBoard", 0.0F, 0.0F, 960.0F, 495.5F, -10.0F, 10.0F, Interface.Type.CENTER_RIGHT));
-      this.method6793(new SidebarHud("AnimatedTab"));
-      this.method6793(new Hud2("ArmorHud", 0.0F, 0.0F, 960.0F, 495.5F, -10.0F, 10.0F, Interface.Type.CENTER_RIGHT));
-      this.method6793(new Hud1("Totems", 0.0F, 0.0F, 960.0F, 495.5F, 0.0F, -40.0F, Interface.Type.BOTTOM_CENTER));
-      this.method6793(new TargetPotionsHud("TargetPotions", 0.0F, 0.0F, 960.0F, 495.5F, 119.15234F, 90.0F, Interface.Type.TOP_LEFT));
-      this.method6793(new EventsHud("Events", 116.5F, 265.0F, 960.0F, 495.5F, 0.0F, -16.5F, Interface.Type.BOTTOM_CENTER));
-      this.method6793(new PartyHud("Party", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 150.0F, Interface.Type.TOP_LEFT));
+      this.method6793(new SysWatermarkHud("Watermark", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 10.0F, Interface.Type.TOP_LEFT));
+      this.method6793(new SysPotionsHud("Potions", 0.0F, 0.0F, 960.0F, 495.5F, 119.15234F, 73.0F, Interface.Type.TOP_LEFT));
+      this.method6793(new SysStaffHud("Staffs", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 73.0F, Interface.Type.TOP_LEFT));
+      this.method6793(new SysInventoryHud("Inventory", 269.0F, 229.0F, 960.0F, 495.5F, -11.5F, -74.0F, Interface.Type.BOTTOM_RIGHT));
+      this.method6793(new SysTimerHud("TimerBar", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 57.5F, Interface.Type.TOP_LEFT));
+      this.method6793(new SysCoordsHud("Coordinates", 0.0F, 0.0F, 960.0F, 495.5F, 10.0F, 41.5F, Interface.Type.TOP_LEFT));
+      this.method6793(new SysKeybindsHud("Keybinds", 349.0F, 0.0F, 960.0F, 495.5F, -122.0F, 73.0F, Interface.Type.TOP_RIGHT));
+      this.method6793(new SysTargetHud("TargetHud", 166.5F, 128.5F, 960.0F, 495.5F, 0.0F, 31.75F, Interface.Type.CENTER));
+      this.method6793(new SysArmorHud("ArmorHud", 0.0F, 0.0F, 960.0F, 495.5F, -10.0F, 10.0F, Interface.Type.CENTER_RIGHT));
+      this.method6793(new SysTotemsHud("Totems", 0.0F, 0.0F, 960.0F, 495.5F, 0.0F, -40.0F, Interface.Type.BOTTOM_CENTER));
    }
 
    @Override
