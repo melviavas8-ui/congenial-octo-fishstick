@@ -39,6 +39,7 @@ import klodovka.daamky.client.hud.SysCoordsHud;
 import klodovka.daamky.client.hud.SysKeybindsHud;
 import klodovka.daamky.client.hud.SysPotionsHud;
 import klodovka.daamky.client.hud.SysWatermarkHud;
+import klodovka.daamky.client.hud.DaamkyHudElement;
 import klodovka.daamky.client.hud.SysArmorHud;
 import klodovka.daamky.client.hud.SysInventoryHud;
 import klodovka.daamky.client.hud.SysStaffHud;
@@ -309,6 +310,7 @@ public final class InterfaceModule extends Module {
       this.method6793(new SysTargetHud("TargetHud", 166.5F, 128.5F, 960.0F, 495.5F, 0.0F, 31.75F, Interface.Type.CENTER));
       this.method6793(new SysArmorHud("ArmorHud", 0.0F, 0.0F, 960.0F, 495.5F, -10.0F, 10.0F, Interface.Type.CENTER_RIGHT));
       this.method6793(new SysTotemsHud("Totems", 0.0F, 0.0F, 960.0F, 495.5F, 0.0F, -40.0F, Interface.Type.BOTTOM_CENTER));
+      this.method6793(new DaamkyHudElement("DaamkyHud", 0.0F, 0.0F, 960.0F, 495.5F, 0.0F, 0.0F, Interface.Type.TOP_LEFT));
    }
 
    @Override

@@ -748,7 +748,12 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
          case 3: {
             List<Object> out = new ArrayList<>();
             out.add(this.cardHud);
-            out.addAll(InterfaceModule.INSTANCE.method6794());
+            for (Interface el : InterfaceModule.INSTANCE.method6794()) {
+               if (!(el instanceof klodovka.daamky.client.hud.DaamkyHudElement)) {
+                  out.add(el);
+               }
+            }
+
             return out;
          }
          default:

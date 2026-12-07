@@ -124,6 +124,11 @@ public abstract class Interface implements MinecraftAccess {
    }
 
    public boolean method2061() {
+      // each Menu style has its own HUD: DaamkyHudElement in "Daamky", all other elements in "System"
+      if (this instanceof klodovka.daamky.client.hud.DaamkyHudElement != klodovka.daamky.client.modules.impl.render.MenuModule.INSTANCE.isDaamkyStyle()) {
+         return false;
+      }
+
       if (this.visibility.isSelected(1) && !InterfaceModule.INSTANCE.method6788()) {
          return false;
       } else {

@@ -11,6 +11,7 @@ import klodovka.daamky.base.Module;
 import klodovka.daamky.client.events.ScreenRenderEvent;
 import klodovka.daamky.client.screens.bot.BotControlScreen;
 import klodovka.daamky.client.screens.nlgui.NLMenuScreen;
+import klodovka.daamky.client.screens.daamkygui.DaamkyClickGui;
 import klodovka.daamky.client.screens.sysgui.SystemGuiScreen;
 import klodovka.daamky.client.settings.BooleanSetting;
 import klodovka.daamky.client.settings.ModeSetting;
@@ -27,6 +28,7 @@ import klodovka.daamky.utility.render.display.base.MenuDrawContext;
 )
 public final class MenuModule extends Module {
    public static final MenuModule INSTANCE = new MenuModule();
+   private final ModeSetting style = new ModeSetting("Menu style", "System or the Daamky 1.1 look (menu and HUD)", "System", "Daamky");
    private final ModeSetting animation = new ModeSetting(
       "module.menu.animation", "module.menu.animation.desc", "module.menu.animation.normal", "module.menu.animation.blur"
    );
@@ -52,8 +54,8 @@ public final class MenuModule extends Module {
          this.setEnabled(false);
       } else if (!(mc.gui.screen() instanceof BotControlScreen)) {
          this.screen = null;
-         if (!(mc.gui.screen() instanceof SystemGuiScreen)) {
-            mc.gui.setScreen(new SystemGuiScreen());
+         if (!(mc.gui.screen() instanceof SystemGuiScreen) && !(mc.gui.screen() instanceof DaamkyClickGui)) {
+            mc.gui.setScreen(this.isDaamkyStyle() ? new DaamkyClickGui() : new SystemGuiScreen());
             Daamky.getInstance().getClientSounds().method1561(Daamky.getInstance().getClientSounds().soundEvent);
          }
 
@@ -86,6 +88,9 @@ public final class MenuModule extends Module {
       } else if (mc.gui.screen() instanceof SystemGuiScreen var1 && !var1.isFinish()) {
          var1.requestClose();
          this.setEnabled(true);
+      } else if (mc.gui.screen() instanceof DaamkyClickGui var3 && !var3.isFinish()) {
+         var3.requestClose();
+         this.setEnabled(true);
       } else {
          super.onDisable();
       }
@@ -98,9 +103,24 @@ public final class MenuModule extends Module {
       }
    }
 
+   public boolean isDaamkyStyle() {
+      return this.style.isSelected(1);
+   }
+
    @EventTarget(3)
    public void method5343(ScreenRenderEvent var1) {
       MenuDrawContext var2 = var1.getMenuDrawContext();
+      if (mc.gui.screen() instanceof DaamkyClickGui var21) {
+         var21.renderTop(var2);
+         ScissorFlusher.flush();
+         if (var21.isFinish()) {
+            mc.gui.setScreen(null);
+            this.toggle();
+         }
+
+         return;
+      }
+
       if (mc.gui.screen() instanceof SystemGuiScreen var20) {
          var20.renderTop(var2);
          ScissorFlusher.flush();

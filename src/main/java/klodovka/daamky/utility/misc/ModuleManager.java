@@ -8,7 +8,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Generated;
-import klodovka.daamky.client.modules.impl.render.MusicLyricsModule;
 import klodovka.daamky.KeyEvent;
 import klodovka.daamky.MinecraftAccess;
 import klodovka.daamky.Daamky;
@@ -257,7 +256,6 @@ public final class ModuleManager implements MinecraftAccess {
       this.method2481(CloudWaypointsModule.INSTANCE);
       this.method2481(PartyMarksModule.INSTANCE);
       this.method2481(TargetESPModule.INSTANCE);
-      this.method2481(MusicLyricsModule.INSTANCE);
       this.method2481(CrimsonEmbersModule.INSTANCE);
       this.method2481(ShaderHandModule.INSTANCE);
       this.method2481(AutoExplosionModule.INSTANCE);
@@ -390,6 +388,10 @@ public final class ModuleManager implements MinecraftAccess {
    public void method2486(KeyEvent var1) {
       if (var1.getIntValue() == 1) {
          if (mc.gui.screen() instanceof klodovka.daamky.client.screens.sysgui.SystemGuiScreen var9 && var9.isCapturingInput()) {
+            return;
+         }
+
+         if (mc.gui.screen() instanceof klodovka.daamky.client.screens.daamkygui.DaamkyClickGui var10 && var10.isCapturingInput()) {
             return;
          }
 
