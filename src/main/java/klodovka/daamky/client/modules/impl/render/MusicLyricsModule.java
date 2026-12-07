@@ -235,13 +235,13 @@ public class MusicLyricsModule extends Module {
 
          stack.pushPose();
          stack.translate(x, y, z);
-         stack.mulPose(camera.rotation());
+         stack.mulPose(new Matrix4f().rotation(camera.rotation()));
 
          float worldScale = 0.02F * particle.scale();
          stack.scale(-worldScale, -worldScale, worldScale);
 
          if (Math.abs(particle.tilt()) > 0.01F) {
-            stack.mulPose(Axis.ZP.rotationDegrees(particle.tilt()));
+            stack.mulPose(new Matrix4f().rotation(Axis.ZP.rotationDegrees(particle.tilt())));
          }
 
          Matrix4f matrix = stack.last().pose();
@@ -383,7 +383,7 @@ public class MusicLyricsModule extends Module {
 
    private void message(String text) {
       if (mc != null && mc.player != null) {
-         mc.player.displayClientMessage(Component.literal("§b[Music Lyrics] §f" + text), false);
+         mc.player.sendSystemMessage(Component.literal("§b[Music Lyrics] §f" + text));
       }
    }
 
