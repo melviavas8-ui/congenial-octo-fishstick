@@ -407,7 +407,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       String q = this.search.trim().toLowerCase(Locale.ROOT);
       List<Module> out = new ArrayList<>();
       for (Module m : Daamky.getInstance().getModuleManager().getItems()) {
-         if (m == null || m.isHidden() || m.getCategory() == ModuleCategory.THEMES) {
+         if (m == null || m.getCategory() == ModuleCategory.THEMES) {
             continue;
          }
 
