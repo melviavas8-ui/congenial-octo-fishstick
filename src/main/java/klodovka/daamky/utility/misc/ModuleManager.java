@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Generated;
+import klodovka.daamky.client.modules.impl.render.MusicLyricsModule;
 import klodovka.daamky.KeyEvent;
 import klodovka.daamky.MinecraftAccess;
 import klodovka.daamky.Daamky;
@@ -256,6 +257,7 @@ public final class ModuleManager implements MinecraftAccess {
       this.method2481(CloudWaypointsModule.INSTANCE);
       this.method2481(PartyMarksModule.INSTANCE);
       this.method2481(TargetESPModule.INSTANCE);
+      this.method2481(MusicLyricsModule.INSTANCE);
       this.method2481(CrimsonEmbersModule.INSTANCE);
       this.method2481(ShaderHandModule.INSTANCE);
       this.method2481(AutoExplosionModule.INSTANCE);

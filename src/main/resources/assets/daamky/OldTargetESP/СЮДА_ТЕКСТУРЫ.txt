@@ -1,0 +1,8 @@
+Сюда клади текстуры старого TargetESP из 1.1.
+
+Обычно это файлы вроде:
+  ghost-glow.png
+  и другие из textures/features/targetesp/ или textures/particles/
+
+Путь в игре будет:
+  assets/daamky/OldTargetESP/имя_файла.png

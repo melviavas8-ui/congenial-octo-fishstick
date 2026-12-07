@@ -1,0 +1,6 @@
+Сюда клади:
+  - json шрифта
+  - lb.ttf
+
+И ещё:
+  font/fonts/lb.ttf
