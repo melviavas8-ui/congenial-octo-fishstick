@@ -37,6 +37,7 @@ import klodovka.daamky.utility.render.GlowUtil;
 import klodovka.daamky.utility.render.ImmediateRenderer;
 import klodovka.daamky.utility.render.MathUtils;
 import klodovka.daamky.utility.render.TargetEspTextures;
+import klodovka.daamky.utility.render.targetesp.OldTargetEspRenderer;
 import klodovka.daamky.utility.render.TextureFilterUtils;
 import klodovka.daamky.utility.render.display.base.MenuDrawContext;
 
@@ -56,6 +57,9 @@ public class TargetESPModule extends Module {
    private static final long CONST_longValue = 250L;
    private static final float CONST_floatValue3 = 220.0F;
    private static final long CONST_longValue2 = 100L;
+   private final ModeSetting style = new ModeSetting("module.targetESP.style", "module.targetESP.style.desc");
+   private final ModeSetting.Entry styleNew = new ModeSetting.Entry(this.style, "module.targetESP.style.new").method2103();
+   private final ModeSetting.Entry styleOld = new ModeSetting.Entry(this.style, "module.targetESP.style.old");
    private final ModeSetting mode = new ModeSetting("module.targetESP.mode", "module.targetESP.mode.desc");
    private final ModeSetting.Entry entry = new ModeSetting.Entry(this.mode, "module.targetESP.texture.vortex").method2103();
    private final ModeSetting.Entry entry2 = new ModeSetting.Entry(this.mode, "module.targetESP.texture.brackets");
@@ -64,9 +68,26 @@ public class TargetESPModule extends Module {
    private final ModeSetting.Entry entry5 = new ModeSetting.Entry(this.mode, "module.targetESP.helix");
    private final ModeSetting.Entry entry6 = new ModeSetting.Entry(this.mode, "module.targetESP.saturn");
    private final ModeSetting.Entry entry7 = new ModeSetting.Entry(this.mode, "module.targetESP.stars");
+   private final ModeSetting oldMode = new ModeSetting("module.targetESP.oldMode", "module.targetESP.oldMode.desc");
+   private final ModeSetting.Entry oldGhost = new ModeSetting.Entry(this.oldMode, "Ghost").method2103();
+   private final ModeSetting.Entry oldRhomb = new ModeSetting.Entry(this.oldMode, "Rhomb");
+   private final ModeSetting.Entry oldRhomb2 = new ModeSetting.Entry(this.oldMode, "Rhomb 2");
+   private final ModeSetting.Entry oldChain = new ModeSetting.Entry(this.oldMode, "Chain");
+   private final ModeSetting.Entry oldSkull = new ModeSetting.Entry(this.oldMode, "Skull");
+   private final ModeSetting.Entry oldCircle = new ModeSetting.Entry(this.oldMode, "Circle");
+   private final ModeSetting.Entry oldLightning = new ModeSetting.Entry(this.oldMode, "Lightning");
+   private final ModeSetting.Entry oldVortex = new ModeSetting.Entry(this.oldMode, "Vortex");
+   private final ModeSetting.Entry oldCrystal = new ModeSetting.Entry(this.oldMode, "Crystal");
+   private final ModeSetting circleMode = new ModeSetting("module.targetESP.circleMode", "module.targetESP.circleMode.desc");
+   private final ModeSetting.Entry circle1 = new ModeSetting.Entry(this.circleMode, "1").method2103();
+   private final ModeSetting.Entry circle2 = new ModeSetting.Entry(this.circleMode, "2");
+   private final ModeSetting lightningMode = new ModeSetting("module.targetESP.lightningMode", "module.targetESP.lightningMode.desc");
+   private final ModeSetting.Entry lightning1 = new ModeSetting.Entry(this.lightningMode, "1").method2103();
+   private final ModeSetting.Entry lightning2 = new ModeSetting.Entry(this.lightningMode, "2");
    private final SliderSetting size = new SliderSetting("module.targetESP.size", 1.2F, 0.3F, 3.0F, 0.05F, "module.targetESP.size.desc", "x");
    private final SliderSetting speed = new SliderSetting("module.targetESP.speed", 1.0F, 0.0F, 4.0F, 0.05F, "module.targetESP.speed.desc", "x");
    private final BooleanSetting red = new BooleanSetting("module.targetESP.red", "module.targetESP.red.description", true);
+   private float impactProgress;
    private final Animation animation = new Animation(250L, Easing.INSTANCE13);
    private final Random random = new Random();
    private final float[] floatValues = new float[3];
@@ -106,6 +127,20 @@ public class TargetESPModule extends Module {
 
    private TargetESPModule() {
       this.method2163();
+      // New style modes
+      this.mode.setVisible(this::isNewStyle);
+      // Old style modes
+      this.oldMode.setVisible(this::isOldStyle);
+      this.circleMode.setVisible(() -> this.isOldStyle() && this.oldMode.method2101("Circle"));
+      this.lightningMode.setVisible(() -> this.isOldStyle() && this.oldMode.method2101("Lightning"));
+   }
+
+   private boolean isNewStyle() {
+      return this.styleNew.isSelected();
+   }
+
+   private boolean isOldStyle() {
+      return this.styleOld.isSelected();
    }
 
    private static Identifier[] method2147(String var0) {
@@ -179,6 +214,11 @@ public class TargetESPModule extends Module {
       float var32 = var2.xRot() * (float) (Math.PI / 180.0);
       boolean var33 = this.method2161();
       float var34 = this.animation.getValue();
+      if (this.isOldStyle()) {
+         this.renderOldStyle(var30, var38, var18, var20, var14, var15, var34, var23, var33, var31, var32);
+         return;
+      }
+
       int var35 = this.method2156();
       if (var35 >= 0) {
          this.targetEspTextures
@@ -224,6 +264,63 @@ public class TargetESPModule extends Module {
          RenderState.method1872();
          RenderState.method1873();
       }
+   }
+
+   private void renderOldStyle(
+      Matrix4f matrix,
+      double x,
+      double y,
+      double z,
+      float width,
+      float height,
+      float alpha,
+      float hurt,
+      boolean depthTest,
+      float camYaw,
+      float camPitch
+   ) {
+      float impactTarget = this.livingEntity != null && this.livingEntity.hurtTime > 0 ? 1.0F : 0.0F;
+      float step = impactTarget > this.impactProgress ? 0.3F : 0.1F;
+      this.impactProgress = approach(this.impactProgress, impactTarget, step * Math.max(0.05F, this.speed.getValue3()));
+
+      int primary = Daamky.getInstance().getStyleManager().getClientColor(0).method7287();
+      int secondary = Daamky.getInstance().getStyleManager().getClientColor(90).method7287();
+      if (this.red.isEnabled() && hurt > 0.0F) {
+         primary = ColorUtils.method6439(0xFFFF3B3B, 1.0F);
+         secondary = ColorUtils.method6439(0xFFFF7777, 1.0F);
+      }
+
+      String modeName = this.oldMode.get();
+      if (modeName == null || modeName.isEmpty()) {
+         modeName = "Ghost";
+      }
+
+      OldTargetEspRenderer.render(
+         modeName,
+         this.circleMode.get(),
+         this.lightningMode.get(),
+         matrix,
+         x,
+         y,
+         z,
+         width,
+         height,
+         alpha,
+         hurt,
+         this.impactProgress,
+         this.size.getValue3(),
+         this.speed.getValue3(),
+         this.floatValue,
+         primary,
+         secondary,
+         depthTest,
+         camYaw,
+         camPitch
+      );
+   }
+
+   private static float approach(float current, float target, float delta) {
+      return current < target ? Math.min(current + delta, target) : Math.max(current - delta, target);
    }
 
    private static float method2150(float var0, float var1) {
