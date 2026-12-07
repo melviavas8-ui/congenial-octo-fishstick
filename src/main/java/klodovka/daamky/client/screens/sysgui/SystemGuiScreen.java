@@ -865,7 +865,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       boolean on = m.isEnabled();
       List<Setting> all = this.settingsCache.computeIfAbsent(m, Module::getSettings);
       List<Setting> settings = visibleSettings(all);
-      if (m == InterfaceModule.INSTANCE) {
+      if (m == InterfaceModule.INSTANCE || m == MenuModule.INSTANCE) {
          // the Interface module itself: hide the old blur / glass / glow / cosmetics options
          List<Setting> kept = new ArrayList<>();
          addAllowed(kept, settings);
@@ -1009,7 +1009,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    }
 
    private final Card cardStyles = new Card("Themes");
-   private final Card cardLook = new Card("Look");
+   private final Card cardLook = new Card("General");
    private final Card cardColors = new Card("Colors");
    private final Card cardHud = new Card("HUD");
    private final Card cardConfigs = new Card("Configs");
@@ -1032,7 +1032,9 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       }
 
       String k = s.getKey() == null ? "" : s.getKey().toLowerCase(Locale.ROOT);
-      return k.contains("editor") || k.contains("blur") || k.contains("glass") || k.contains("glow") || k.contains("cosmetic") || k.contains("frost") || k.contains("glare");
+      return k.contains("editor") || k.contains("blur") || k.contains("glass") || k.contains("glow") || k.contains("cosmetic")
+         || k.contains("frost") || k.contains("glare") || k.contains("hud.outline") || k.contains("hud.density")
+         || k.contains("interface.saturation") || k.contains("interface.corners") || k.startsWith("module.menu.");
    }
 
    private static void addAllowed(List<Setting> out, List<Setting> src) {
@@ -1052,13 +1054,6 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
          DaamkyStyle st = Daamky.getInstance().getStyleManager().getCurrentStyle();
          if (st != null) {
             out.add(st.getPrimaryColor());
-            out.add(st.getSecondaryPrimaryColor());
-            out.add(st.getTextEnable());
-            out.add(st.getTextSecondary());
-            out.add(st.getTextTertiary());
-            out.add(st.getLeftBackground());
-            out.add(st.getRightBackground());
-            out.add(st.getHudBackground());
             out.add(st.getFriendColor());
          }
       } else if (card == this.cardHud) {
