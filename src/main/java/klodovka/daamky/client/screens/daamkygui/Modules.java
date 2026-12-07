@@ -510,7 +510,7 @@ public final class Modules {
       }
 
       for (Module module : Daamky.getInstance().getModuleManager().getItems()) {
-         if (module == null || module.isHidden()) {
+         if (module == null) {
             continue;
          }
 
