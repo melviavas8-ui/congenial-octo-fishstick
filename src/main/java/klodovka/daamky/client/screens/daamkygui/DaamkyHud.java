@@ -4,7 +4,6 @@ import klodovka.daamky.client.screens.daamkygui.Modules.Mod;
 import klodovka.daamky.client.hud.DaamkyHudElement;
 import klodovka.daamky.utility.render.display.base.CustomDrawContext;
 import org.joml.Matrix3x2f;
-import org.lwjgl.glfw.GLFW;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -414,9 +413,8 @@ public final class DaamkyHud {
 
     private static void handleDrag(boolean chat) {
         if (!chat) { dragEl = null; arrDrag = false; wasDown = false; return; }
-        var win = mc.getWindow();
         float mx = mouseX(), my = mouseY();
-        boolean down = GLFW.glfwGetMouseButton(win.handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean down = mc.mouseHandler.isLeftPressed();
         if (down && !wasDown && !ARR.isEmpty() && arrBw > 0 && mx >= arrBx && mx < arrBx + arrBw && my >= arrBy && my < arrBy + arrBh) {
             arrDrag = true; arrGx = mx - arrFx * sw; arrGy = my - arrBy;
         }
