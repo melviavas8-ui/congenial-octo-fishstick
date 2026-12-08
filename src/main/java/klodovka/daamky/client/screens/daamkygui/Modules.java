@@ -32,7 +32,7 @@ import klodovka.daamky.client.settings.TextSetting;
 /**
  * Bridge between the Daamky 1.1 GUI/HUD and the 1.2 module and settings system.
  * Values are read from and written to the real 1.2 Setting instances.
- * Categories: 0 Combat, 1 Movement, 2 Render, 3 Player, 4 Util, 6 Themes / interface.
+ * Categories: 0 Combat, 1 Movement, 2 Render, 3 Player, 4 Util, 5 HvH, 6 Configs, 7 Themes / interface.
  */
 public final class Modules {
    private Modules() {
@@ -419,12 +419,7 @@ public final class Modules {
          BindValue moduleBind = new BindValue("Module Bind");
          moduleBind.bind(() -> KeyBind.keyboard(source.getKeyCode()), v -> source.setKeyCode(v.isMouse() ? -1 : (v.isBound() ? v.getCode() : -1)));
          this.settings.add(moduleBind);
-         boolean ui = source == InterfaceModule.INSTANCE || source == MenuModule.INSTANCE;
          for (klodovka.daamky.client.settings.Setting raw : source.getSettings()) {
-            if (ui && dead(raw)) {
-               continue;
-            }
-
             Setting adapted = adapt(raw);
             if (adapted != null) {
                this.settings.add(adapted);
@@ -490,7 +485,7 @@ public final class Modules {
 
    private static int category(Module module) {
       if (module == InterfaceModule.INSTANCE || module == MenuModule.INSTANCE) {
-         return 6;
+         return 7; // Themes / interface shifted after HvH + Configs
       }
 
       ModuleCategory c = module.getCategory();
@@ -504,6 +499,7 @@ public final class Modules {
          case RENDER -> 2;
          case PLAYER -> 3;
          case MISC -> 4;
+         case HVH -> 5;
          default -> -1;
       };
    }
@@ -515,8 +511,7 @@ public final class Modules {
       }
 
       for (Module module : Daamky.getInstance().getModuleManager().getItems()) {
-         // hidden modules are listed too; container modules (ESP, WorldTweaks, ...) only group other modules
-         if (module == null || !module.getSurfacedModules().isEmpty()) {
+         if (module == null) {
             continue;
          }
 
@@ -567,17 +562,6 @@ public final class Modules {
          HUD = new Mod("HUD", "Watermark, module list, staff, target, potions, cooldowns, binds", 6, hud::isEnabled, hud::setEnabled, hudSettings);
          ALL.add(HUD);
       }
-
-      ALL.sort((a, b) -> a.name.compareToIgnoreCase(b.name));
-   }
-
-   /** Settings of the old blur / outline / glass look and of the old menu: they do nothing any more, so they are hidden. */
-   private static boolean dead(klodovka.daamky.client.settings.Setting raw) {
-      String k = raw.getKey() == null ? "" : raw.getKey().toLowerCase(Locale.ROOT);
-      return raw instanceof GroupSetting
-         || k.contains("editor") || k.contains("blur") || k.contains("glass") || k.contains("glow") || k.contains("cosmetic")
-         || k.contains("frost") || k.contains("glare") || k.contains("hud.outline") || k.contains("hud.density")
-         || k.contains("interface.saturation") || k.contains("interface.corners") || k.startsWith("module.menu.");
    }
 
    private static String styleName(DaamkyStyle st) {

@@ -123,6 +123,7 @@ public enum MenuGlyph {
          case COMBAT -> COMBAT;
          case MOVEMENT -> MOVEMENT;
          case MISC -> MISC;
+         case HVH -> COMBAT; // reuse combat icon for HvH
          case RENDER -> VISUALS;
          case PLAYER -> PVE;
          default -> INTERFACE;

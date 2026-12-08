@@ -53,8 +53,8 @@ public class DaamkyClickGui extends Screen implements MinecraftAccess {
     private static final Nav[] NAV = {
             new Nav("Combat", Icons.COMBAT, 0, 81), new Nav("Movement", Icons.MOVEMENT, 1, 112.5f),
             new Nav("Render", Icons.RENDER, 2, 144), new Nav("Player", Icons.PLAYER, 3, 175.5f),
-            new Nav("Util", Icons.UTIL, 4, 207), new Nav("Configs", Icons.CONFIGS, 5, 258),
-            new Nav("Themes", Icons.THEMES, 6, 290)};
+            new Nav("Util", Icons.UTIL, 4, 207), new Nav("HvH", Icons.UTIL, 5, 238.5f),
+            new Nav("Configs", Icons.CONFIGS, 6, 270), new Nav("Themes", Icons.THEMES, 7, 301.5f)};
 
     private record Hit(float x, float y, float w, float h, Runnable left, Runnable right, Runnable mid) {
         Hit(float x, float y, float w, float h, Runnable left, Runnable right) { this(x, y, w, h, left, right, null); }
@@ -102,7 +102,7 @@ public class DaamkyClickGui extends Screen implements MinecraftAccess {
     private long lastNs;
     private float dt, time, openT, catT0 = 0.12f, alpha = 1f, ga = 1f;
     private boolean closing, covered;
-    private static final int CAT_CONFIGS = 5;
+    private static final int CAT_CONFIGS = 6;
     private boolean cfgFocus, dblClick;
 
     public DaamkyClickGui() { super(Component.literal("Daamky")); }

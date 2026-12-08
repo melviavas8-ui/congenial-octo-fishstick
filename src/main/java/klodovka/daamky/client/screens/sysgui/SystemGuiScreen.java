@@ -85,7 +85,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
    private static final DaamkyColor C_KNOB_ON = new DaamkyColor(12, 12, 13, 255);
 
    private static final ModuleCategory[] CATEGORIES = {
-      ModuleCategory.COMBAT, ModuleCategory.MOVEMENT, ModuleCategory.RENDER, ModuleCategory.PLAYER, ModuleCategory.MISC
+      ModuleCategory.COMBAT, ModuleCategory.MOVEMENT, ModuleCategory.RENDER, ModuleCategory.PLAYER, ModuleCategory.MISC, ModuleCategory.HVH
    };
 
    private record K(Object o, String t) {
@@ -407,9 +407,7 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       String q = this.search.trim().toLowerCase(Locale.ROOT);
       List<Module> out = new ArrayList<>();
       for (Module m : Daamky.getInstance().getModuleManager().getItems()) {
-         // hidden modules are shown too; container modules (ESP, WorldTweaks, ...) only group other modules, so their
-         // surfaced children are listed on their own instead
-         if (m == null || m.getCategory() == ModuleCategory.THEMES || !m.getSurfacedModules().isEmpty()) {
+         if (m == null || m.getCategory() == ModuleCategory.THEMES) {
             continue;
          }
 

@@ -6,6 +6,7 @@ public enum ModuleCategory {
    COMBAT("Combat", "3"),
    MOVEMENT("Movement", "4"),
    MISC("Misc", "5"),
+   HVH("HvH", "H"),
    RENDER("Visuals", "6"),
    PLAYER("PvE", "7"),
    THEMES("Themes", "G");
