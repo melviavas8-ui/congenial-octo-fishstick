@@ -161,7 +161,7 @@ public final class HvHAuraModule extends Module {
    private boolean flag4 = false;
    public int intValue2 = 0;
 
-   private AuraModule() {
+   private HvHAuraModule() {
    }
 
    @EventTarget
