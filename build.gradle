@@ -30,7 +30,10 @@ dependencies {
     // вложен в jar Baritone
     implementation files('libs/nether-pathfinder-1.6.jar')
     compileOnly 'org.projectlombok:lombok:1.18.38'
-    
+
+    // LWJGL: нужен для DaamkyHud (org.lwjgl.glfw.GLFW)
+    compileOnly "org.lwjgl:lwjgl-glfw:3.3.3"
+
     // вложенные моды
     ['local:ViaFabricPlus:5.1.2', 'local:baritone:26.3-SNAPSHOT'].each {
         implementation it

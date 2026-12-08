@@ -16,7 +16,6 @@ import klodovka.daamky.client.modules.impl.combat.AimAssistModule;
 import klodovka.daamky.client.modules.impl.combat.AimBotModule;
 import klodovka.daamky.client.modules.impl.combat.AntiBotModule;
 import klodovka.daamky.client.modules.impl.combat.AuraModule;
-import klodovka.daamky.client.modules.impl.hvh.HvHAuraModule;
 import klodovka.daamky.client.modules.impl.combat.AutoExplosionModule;
 import klodovka.daamky.client.modules.impl.combat.AutoMaceModule;
 import klodovka.daamky.client.modules.impl.combat.AutoPotionModule;
@@ -216,7 +215,6 @@ public final class ModuleManager implements MinecraftAccess {
       this.method2481(SlimeFlightModule.INSTANCE);
       this.method2481(ElytraFlyModule.INSTANCE);
       this.method2481(VelocityModule.INSTANCE);
-      this.method2481(HvHAuraModule.INSTANCE);
       this.method2481(NoWebModule.INSTANCE);
       this.method2481(GuiWalkModule.INSTANCE);
       this.method2481(NoSlowModule.INSTANCE);
