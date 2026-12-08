@@ -407,7 +407,9 @@ public class SystemGuiScreen extends Screen implements MinecraftAccess {
       String q = this.search.trim().toLowerCase(Locale.ROOT);
       List<Module> out = new ArrayList<>();
       for (Module m : Daamky.getInstance().getModuleManager().getItems()) {
-         if (m == null || m.getCategory() == ModuleCategory.THEMES) {
+         // hidden modules are shown too; container modules (ESP, WorldTweaks, ...) only group other modules, so their
+         // surfaced children are listed on their own instead
+         if (m == null || m.getCategory() == ModuleCategory.THEMES || !m.getSurfacedModules().isEmpty()) {
             continue;
          }
 

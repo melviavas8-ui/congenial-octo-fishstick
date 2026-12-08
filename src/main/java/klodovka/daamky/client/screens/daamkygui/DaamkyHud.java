@@ -4,6 +4,7 @@ import klodovka.daamky.client.screens.daamkygui.Modules.Mod;
 import klodovka.daamky.client.hud.DaamkyHudElement;
 import klodovka.daamky.utility.render.display.base.CustomDrawContext;
 import org.joml.Matrix3x2f;
+import org.lwjgl.glfw.GLFW;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -413,7 +414,9 @@ public final class DaamkyHud {
 
     private static void handleDrag(boolean chat) {
         if (!chat) { dragEl = null; arrDrag = false; wasDown = false; return; }
+        var win = mc.getWindow();
         float mx = mouseX(), my = mouseY();
+        // the vanilla button state works on every launcher (polling GLFW does not on Android)
         boolean down = mc.mouseHandler.isLeftPressed();
         if (down && !wasDown && !ARR.isEmpty() && arrBw > 0 && mx >= arrBx && mx < arrBx + arrBw && my >= arrBy && my < arrBy + arrBh) {
             arrDrag = true; arrGx = mx - arrFx * sw; arrGy = my - arrBy;
@@ -441,12 +444,14 @@ public final class DaamkyHud {
         wasDown = down;
     }
 
-    static float mouseX() { return (float) (mc.mouseHandler.xpos() * sw / mc.getWindow().getScreenWidth()); }
-    static float mouseY() { return (float) (mc.mouseHandler.ypos() * sh / mc.getWindow().getScreenHeight()); }
+    private static float ctxMx, ctxMy;
+    private static boolean hasCtxMouse;
+
+    static float mouseX() { return hasCtxMouse ? ctxMx : (float) (mc.mouseHandler.xpos() * sw / mc.getWindow().getScreenWidth()); }
+    static float mouseY() { return hasCtxMouse ? ctxMy : (float) (mc.mouseHandler.ypos() * sh / mc.getWindow().getScreenHeight()); }
 
     static boolean hovered(El e) {
-        var win = mc.getWindow();
-        float mx = (float) (mc.mouseHandler.xpos() * sw / win.getScreenWidth()), my = (float) (mc.mouseHandler.ypos() * sh / win.getScreenHeight());
+        float mx = mouseX(), my = mouseY();
         return mx >= e.x && mx < e.x + e.w && my >= e.y && my < e.y + e.h;
     }
 
@@ -462,6 +467,11 @@ public final class DaamkyHud {
         if (!DaamkyHudElement.active() || mc.player == null || mc.level == null) return;
         Gfx.begin(c);
         Theme.apply();
+        if (c instanceof klodovka.daamky.utility.render.display.base.MenuDrawContext md) {
+            ctxMx = md.getMouseX();
+            ctxMy = md.getMouseY();
+            hasCtxMouse = true;
+        }
         long now = System.nanoTime();
         dt = lastNs == 0 ? 0.016f : Math.min(0.05f, (now - lastNs) / 1e9f);
         lastNs = now;

@@ -20,6 +20,10 @@ public class SysInventoryHud extends Interface {
 
    @Override
    public void method8(CustomDrawContext c) {
+      if (!SysHudKit.systemStyle()) {
+         return;
+      }
+
       this.width = CELL * 9.0F + PAD * 2.0F;
       this.height = CELL * 3.0F + PAD * 2.0F;
       if (mc.player == null) {

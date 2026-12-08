@@ -6,7 +6,7 @@ import klodovka.daamky.DaamkyColor;
 /** Accent colour of the Daamky 1.1 look, taken from the current client theme. */
 public final class Theme {
    public static boolean blur = false;
-   public static boolean glow = false;
+   public static boolean glow = true;
    public static float speed = 1.0F;
 
    private Theme() {

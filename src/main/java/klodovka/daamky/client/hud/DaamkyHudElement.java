@@ -89,6 +89,10 @@ public class DaamkyHudElement extends Interface {
    @Override
    public void method8(CustomDrawContext c) {
       // width / height stay 0: the HUD elements of DaamkyHud handle their own dragging
+      if (!klodovka.daamky.client.modules.impl.render.MenuModule.INSTANCE.isDaamkyStyle()) {
+         return;
+      }
+
       if (c instanceof MenuDrawContext) {
          DaamkyHud.render(c);
       }

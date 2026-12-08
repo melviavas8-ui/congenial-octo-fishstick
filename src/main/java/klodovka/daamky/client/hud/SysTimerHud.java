@@ -21,6 +21,10 @@ public class SysTimerHud extends Interface {
 
    @Override
    public void method8(CustomDrawContext c) {
+      if (!SysHudKit.systemStyle()) {
+         return;
+      }
+
       this.width = 96.0F;
       this.height = 22.0F;
       long ns = System.nanoTime();

@@ -21,6 +21,10 @@ public class SysArmorHud extends Interface {
 
    @Override
    public void method8(CustomDrawContext c) {
+      if (!SysHudKit.systemStyle()) {
+         return;
+      }
+
       this.width = SLOT * 4.0F;
       this.height = SLOT;
       if (mc.player == null) {

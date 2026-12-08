@@ -299,25 +299,38 @@ public abstract class Interface implements MinecraftAccess {
                float var15 = 1.2F + var7 * (this.flag2 ? 0.9F : 0.5F);
                if (!(var14 <= var13)) {
                   DaamkyColor var16 = Daamky.getInstance().getStyleManager().getCurrentStyle().getPrimaryColor().getDaamkyColor();
-                  DaamkyColor var17 = InterfaceModule.INSTANCE.method6824();
-                  ProxyDotRadiusData var18 = ProxyDotRadiusData.method8069(var13);
-                  float[] var19 = this.method2071();
-                  float var22 = var9 + var11 - var14;
-                  float var23 = var10 + var12 - var14;
-                  float[] var24 = new float[]{var9, var22, var9, var22};
-                  float[] var25 = new float[]{var10, var10, var23, var23};
+                  // Daamky editing frame: a thin outline with four round grips (the old corner brackets are gone)
+                  float var40 = 0.5F + 0.5F * (float)Math.sin(System.currentTimeMillis() / 420.0 + this.floatValue2 * 0.02);
+                  float[] var41 = new float[]{var9, var9 + var11, var9, var9 + var11};
+                  float[] var42 = new float[]{var10, var10, var10 + var12, var10 + var12};
                   var1.pushMatrix();
                   var1.pose().translate(var2 + var4 / 2.0F, var3 + var5 / 2.0F);
                   var1.pose().scale(var8, var8);
                   var1.pose().translate(-(var2 + var4 / 2.0F), -(var3 + var5 / 2.0F));
-                  DaamkyColor var26 = var16.method7295(DaamkyColor.INSTANCE, 0.8F * (1.0F - var7 * 0.75F));
-
-                  for (int var27 = 0; var27 < 4; var27++) {
-                     float var28 = var19[var27] * (1.0F - var7);
-                     float var29 = 0.5F * (0.75F + 0.5F * var28) * var8;
-                     var29 += (1.0F - var29) * var7 * 0.9F;
-                     DaamkyColor var30 = var26.method7295(this.method2072(var17, var27), var28 * 0.7F).method7294(var29);
-                     var1.drawRoundedCornerOnly(var24[var27], var25[var27], var14, var14, var15, var18, var30, var27);
+                  var1.drawRoundedBorder(
+                     var9, var10, var11, var12, 0.7F + 0.5F * var7, ProxyDotRadiusData.method8069(var13), var16.method7294((0.3F + 0.3F * var7) * var8)
+                  );
+                  float var43 = 4.0F + 2.0F * var7;
+                  DaamkyColor var44 = new DaamkyColor(255, 255, 255, 255);
+                  for (int var45 = 0; var45 < 4; var45++) {
+                     float var46 = var41[var45];
+                     float var47 = var42[var45];
+                     var1.drawRoundedRect(
+                        var46 - var43 / 2.0F - 1.3F,
+                        var47 - var43 / 2.0F - 1.3F,
+                        var43 + 2.6F,
+                        var43 + 2.6F,
+                        ProxyDotRadiusData.method8069((var43 + 2.6F) / 2.0F),
+                        new DaamkyColor(14, 14, 18, 255).method7294(0.92F * var8)
+                     );
+                     var1.drawRoundedRect(
+                        var46 - var43 / 2.0F,
+                        var47 - var43 / 2.0F,
+                        var43,
+                        var43,
+                        ProxyDotRadiusData.method8069(var43 / 2.0F),
+                        var16.method7295(var44, 0.25F + 0.5F * var40 * var7).method7294(var8)
+                     );
                   }
 
                   var1.popMatrix();

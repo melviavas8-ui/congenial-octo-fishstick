@@ -29,6 +29,10 @@ public class SysTargetHud extends Interface {
 
    @Override
    public void method8(CustomDrawContext c) {
+      if (!SysHudKit.systemStyle()) {
+         return;
+      }
+
       this.width = 120.0F;
       this.height = 28.0F;
       long ns = System.nanoTime();

@@ -52,6 +52,10 @@ public abstract class SysIslandHud extends Interface {
 
    @Override
    public void method8(CustomDrawContext c) {
+      if (!SysHudKit.systemStyle()) {
+         return;
+      }
+
       long ns = System.nanoTime();
       float dt = this.lastNs == 0L ? 0.016F : Math.min(0.05F, (ns - this.lastNs) / 1.0E9F);
       this.lastNs = ns;

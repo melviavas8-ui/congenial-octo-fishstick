@@ -31,6 +31,11 @@ public final class SysHudKit {
       return style == null ? new DaamkyColor(236, 236, 240, 255) : style.getPrimaryColor().getDaamkyColor();
    }
 
+   /** The Sys* HUD elements exist only in the "System" Menu style. */
+   public static boolean systemStyle() {
+      return !klodovka.daamky.client.modules.impl.render.MenuModule.INSTANCE.isDaamkyStyle();
+   }
+
    public static Font title() {
       return Fonts.NEW_SEMIBOLD.getFont(5.6F);
    }

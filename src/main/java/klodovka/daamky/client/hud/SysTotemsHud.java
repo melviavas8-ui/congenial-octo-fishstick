@@ -25,6 +25,10 @@ public class SysTotemsHud extends Interface {
 
    @Override
    public void method8(CustomDrawContext c) {
+      if (!SysHudKit.systemStyle()) {
+         return;
+      }
+
       this.width = 46.0F;
       this.height = 20.0F;
       if (mc.player == null) {

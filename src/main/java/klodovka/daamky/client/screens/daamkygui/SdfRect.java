@@ -1,9 +1,11 @@
 package klodovka.daamky.client.screens.daamkygui;
 
 import org.joml.Matrix3x2f;
+import klodovka.daamky.DaamkyColor;
+import klodovka.daamky.utility.render.display.base.GlowColor;
 import klodovka.daamky.utility.render.display.base.ProxyDotRadiusData;
 
-/** The rectangle primitives of the Daamky 1.1 GUI, drawn with the 1.2 renderer. */
+/** The rectangle primitives of the Daamky 1.1 GUI, drawn with the 1.2 renderer (gradients and glow included). */
 public final class SdfRect {
    public static final float[] GA = {0.73F, 0.86F, 1.0F};
    public static final float[] GB = {0.28F, 0.57F, 0.98F};
@@ -16,9 +18,25 @@ public final class SdfRect {
       return ProxyDotRadiusData.method8069(Math.max(0.0F, Math.min(r, Math.min(w, h) / 2.0F)));
    }
 
+   private static DaamkyColor stop(float[] c, float alpha) {
+      return new DaamkyColor(to255(c[0]), to255(c[1]), to255(c[2]), to255(alpha));
+   }
+
+   private static DaamkyColor stop(float[] a, float[] b, float alpha) {
+      return new DaamkyColor(to255((a[0] + b[0]) / 2.0F), to255((a[1] + b[1]) / 2.0F), to255((a[2] + b[2]) / 2.0F), to255(alpha));
+   }
+
+   private static int to255(float v) {
+      return Math.max(0, Math.min(255, Math.round(v * 255.0F)));
+   }
+
+   /** The bright diagonal accent gradient of the 1.1 theme: light top-left, deep bottom-right. */
+   private static GlowColor flowColor(float alpha) {
+      return new GlowColor(stop(GA, alpha), stop(GA, GB, alpha), stop(GC, alpha), stop(GB, GC, alpha));
+   }
+
    private static int accent(float alpha) {
-      int a = Math.round(Math.max(0.0F, Math.min(1.0F, alpha)) * 255.0F);
-      return a << 24 | Theme.rgb();
+      return to255(alpha) << 24 | Theme.rgb();
    }
 
    public static void fill(Matrix3x2f m, float x, float y, float w, float h, float r, int c) {
@@ -37,58 +55,64 @@ public final class SdfRect {
       Gfx.with(m, () -> Gfx.ctx.drawRoundedBorder(x, y, w, h, Math.max(0.5F, thickness), radius(r, w, h), Gfx.color(c)));
    }
 
-   /** The animated accent fill of the 1.1 theme: here a solid accent colour. */
+   /** The accent fill: a diagonal gradient from the light to the deep accent colour. */
    public static void flow(Matrix3x2f m, float x, float y, float w, float h, float r) {
-      fill(m, x, y, w, h, r, accent(1.0F));
+      flow(m, x, y, w, h, r, 1.0F);
    }
 
    public static void flow(Matrix3x2f m, float x, float y, float w, float h, float r, float a) {
-      fill(m, x, y, w, h, r, accent(a));
-   }
-
-   public static void flowGlow(Matrix3x2f m, float x, float y, float w, float h, float r, float spread, int alpha) {
-      glow(m, x, y, w, h, r, spread, alpha << 24 | Theme.rgb());
-   }
-
-   /** Soft glow: a few expanding translucent layers around the rectangle. */
-   public static void glow(Matrix3x2f m, float x, float y, float w, float h, float r, float spread, int c) {
-      int a = c >>> 24;
-      if (a <= 0 || spread <= 0.0F) {
+      if (w <= 0.0F || h <= 0.0F || a <= 0.003F) {
          return;
       }
 
-      int layers = 3;
-      for (int i = layers; i >= 1; i--) {
-         float e = spread * i / layers * 0.6F;
-         int la = Math.round(a * 0.22F * (layers - i + 1) / layers);
-         fill(m, x - e, y - e, w + e * 2.0F, h + e * 2.0F, r + e, la << 24 | c & 0xFFFFFF);
+      Gfx.with(m, () -> Gfx.ctx.drawRoundedRect(x, y, w, h, radius(r, w, h), flowColor(a)));
+   }
+
+   /** Glowing rim in the accent gradient. */
+   public static void flowGlow(Matrix3x2f m, float x, float y, float w, float h, float r, float spread, int alpha) {
+      if (alpha <= 0 || spread <= 0.0F || w <= 0.0F || h <= 0.0F) {
+         return;
+      }
+
+      int layers = 4;
+      for (int i = 1; i <= layers; i++) {
+         float e = spread * i / layers;
+         float a = alpha / 255.0F * 0.5F * (1.0F - (i - 1) / (float)layers) * 0.7F;
+         float t = spread / layers * 1.6F;
+         float ex = e;
+         Gfx.with(m, () -> Gfx.ctx.drawRoundedBorder(x - ex, y - ex, w + ex * 2.0F, h + ex * 2.0F, t, radius(r + ex, w + ex * 2.0F, h + ex * 2.0F), flowColor(a)));
       }
    }
 
-   /** Vertical gradient built from thin strips (the context has no gradient primitive). */
-   public static void gradient(Matrix3x2f m, float x, float y, float w, float h, float r, int tl, int tr, int br, int bl) {
-      int strips = Math.max(2, Math.min(10, Math.round(h / 3.0F)));
-      float sh = h / strips;
-      for (int i = 0; i < strips; i++) {
-         float t = (i + 0.5F) / strips;
-         int left = mix(tl, bl, t);
-         int right = mix(tr, br, t);
-         fill(m, x, y + i * sh, w, sh + 0.4F, 0.0F, mix(left, right, 0.5F));
+   /** Soft single-colour glow around a rectangle (expanding translucent rings). */
+   public static void glow(Matrix3x2f m, float x, float y, float w, float h, float r, float spread, int c) {
+      int alpha = c >>> 24;
+      if (alpha <= 0 || spread <= 0.0F || w <= 0.0F || h <= 0.0F) {
+         return;
       }
+
+      int layers = 4;
+      for (int i = 1; i <= layers; i++) {
+         float e = spread * i / layers;
+         int la = Math.round(alpha * 0.5F * (1.0F - (i - 1) / (float)layers) * 0.7F);
+         float t = spread / layers * 1.6F;
+         float ex = e;
+         int col = la << 24 | c & 0xFFFFFF;
+         Gfx.with(m, () -> Gfx.ctx.drawRoundedBorder(x - ex, y - ex, w + ex * 2.0F, h + ex * 2.0F, t, radius(r + ex, w + ex * 2.0F, h + ex * 2.0F), Gfx.color(col)));
+      }
+   }
+
+   /** Four-corner gradient (top-left, top-right, bottom-right, bottom-left). */
+   public static void gradient(Matrix3x2f m, float x, float y, float w, float h, float r, int tl, int tr, int br, int bl) {
+      if (w <= 0.0F || h <= 0.0F) {
+         return;
+      }
+
+      GlowColor gc = new GlowColor(Gfx.color(tl), Gfx.color(tr), Gfx.color(br), Gfx.color(bl));
+      Gfx.with(m, () -> Gfx.ctx.drawRoundedRect(x, y, w, h, radius(r, w, h), gc));
    }
 
    /** Punches a rounded hole in the 1.1 renderer; here it is skipped (no destination-out blending in the context). */
    public static void cutout(Matrix3x2f m, float x, float y, float w, float h, float r, int c) {
-   }
-
-   private static int mix(int a, int b, float t) {
-      int out = 0;
-      for (int sh = 24; sh >= 0; sh -= 8) {
-         int ca = a >>> sh & 0xFF;
-         int cb = b >>> sh & 0xFF;
-         out |= (Math.round(ca + (cb - ca) * t) & 0xFF) << sh;
-      }
-
-      return out;
    }
 }
